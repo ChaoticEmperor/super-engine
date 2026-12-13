@@ -18,6 +18,10 @@ export function createViewer(container) {
   controls.enableDamping = true;
   const grid = new THREE.GridHelper(10, 20, 0x3a4150, 0x252a34);
   scene.add(grid);
+  // Vertical grid (XY plane) for the front and back views, where the floor grid is edge-on.
+  const gridXY = new THREE.GridHelper(10, 20, 0x3a4150, 0x252a34);
+  gridXY.rotation.x = Math.PI / 2; gridXY.visible = false; scene.add(gridXY);
+  let gridOn = true;
   const loader = new GLTFLoader();
   const clock = new THREE.Clock();
   let model = null, mixer = null, current = null, speed = 1, boxHelper = null;
@@ -80,11 +84,16 @@ export function createViewer(container) {
           perspToOrtho.quaternion.copy(camera.quaternion); perspToOrtho.updateProjectionMatrix(); cam = perspToOrtho;
         } else cam = camera;
       } else cam = orthoFor(v, w / h);
+      // Grids per view: floor grid for top/free, vertical grid for front/back.
+      const vertical = !v.free && v.dir[2] !== 0;
+      grid.visible = gridOn && !vertical; gridXY.visible = gridOn && vertical;
+      if (vertical) { const c = bounds.getCenter(new THREE.Vector3()); gridXY.position.set(c.x, c.y, c.z); }
       scene.background = new THREE.Color(v.free ? 0x14161c : 0x181b22);
       renderer.render(scene, cam);
       const l = labels[i]; l.hidden = false; l.textContent = v.free ? (quadOrtho ? 'Orthographic' : 'Perspective') : v.name + ' (ortho)';
       l.style.left = (x + 6) + 'px'; l.style.top = (H - y - h + 6) + 'px';
     });
+    gridXY.visible = false; grid.visible = gridOn;
     camera.aspect = W / H; camera.updateProjectionMatrix();
   }
   // In quad mode only the free quadrant orbits; the others are fixed views.
@@ -130,6 +139,7 @@ export function createViewer(container) {
       camera.position.copy(center).add(new THREE.Vector3(1, 0.6, 1.4).normalize().multiplyScalar(radius * 2.6));
       camera.near = radius / 100; camera.far = radius * 100; camera.updateProjectionMatrix();
       grid.position.y = box.min.y;
+      for (const g of [grid, gridXY]) g.scale.setScalar(Math.max(1, Math.ceil(size.length() * 2 / 10)));
       animBounds = box.clone(); bounds = box.clone();
       let tris = 0, verts = 0; const mats = new Set(), tex = new Set();
       model.traverse((o) => {
@@ -163,7 +173,7 @@ export function createViewer(container) {
   api.setTime = (t) => { if (current) { current.paused = true; current.time = t; mixer.update(0); } };
   api.setQuad = (v) => { quad = v; if (!v) scene.background = new THREE.Color(0x14161c); resize(); };
   api.setQuadOrtho = (v) => { quadOrtho = v; };
-  api.setGrid = (v) => { grid.visible = v; };
+  api.setGrid = (v) => { gridOn = v; grid.visible = v; };
   api.setWireframe = (v) => model && model.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => { m.wireframe = v; }); });
   api.setBounds = (v) => {
     if (boxHelper) { scene.remove(boxHelper); boxHelper = null; }
