@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Assembles the whole site into build/site: static pages, assets, docs and (if Godot is installed) the web game.
-# Usage: tools/build_site.sh [--with-game]
+# Usage: tools/build_site.sh [--with-game | --use-built-game]
+#   --with-game       export the game with Godot, then include it
+#   --use-built-game  include an already exported game from build/web (used by CI after its cache step)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 TOOLS="$PWD/tools"
@@ -17,6 +19,9 @@ if [ "${1:-}" = "--with-game" ]; then
   mkdir -p build/web
   godot --headless --path game --import >/dev/null 2>&1 || true
   godot --headless --path game --export-release Web
+fi
+if [ "${1:-}" = "--with-game" ] || [ "${1:-}" = "--use-built-game" ]; then
+  [ -f build/web/index.html ] || { echo "No exported game in build/web" >&2; exit 1; }
   mkdir -p "$OUT/game" && cp -r build/web/. "$OUT/game/"
 fi
 echo "Site built in $OUT"

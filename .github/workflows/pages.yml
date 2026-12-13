@@ -26,17 +26,42 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Install Godot and web export templates
+      # The exported game only changes when game/ changes, so cache it and skip Godot entirely otherwise.
+      - name: Restore exported game
+        id: game
+        uses: actions/cache@v5
+        with:
+          path: build/web
+          key: game-web-${{ env.GODOT_VERSION }}-${{ hashFiles('game/**') }}
+      - name: Restore Godot and web templates
+        if: steps.game.outputs.cache-hit != 'true'
+        id: godot
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot-bin
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-web
+      - name: Download Godot and web templates
+        if: steps.game.outputs.cache-hit != 'true' && steps.godot.outputs.cache-hit != 'true'
         run: |
           REL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          mkdir -p ~/godot-bin
           curl -sSL --retry 3 -o godot.zip "$REL/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
-          unzip -q godot.zip && sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          unzip -q godot.zip && mv "Godot_v${GODOT_VERSION}_linux.x86_64" ~/godot-bin/godot
           curl -sSL --retry 3 -o tpl.tpz "$REL/Godot_v${GODOT_VERSION}_export_templates.tpz"
           TPL="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
           mkdir -p "$TPL"
           unzip -q -o -j tpl.tpz 'templates/web*' 'templates/version.txt' -d "$TPL"
+          rm -f tpl.tpz godot.zip
+      - name: Export game
+        if: steps.game.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p build/web
+          ~/godot-bin/godot --headless --path game --import || true
+          ~/godot-bin/godot --headless --path game --export-release Web
       - name: Build site
-        run: tools/build_site.sh --with-game
+        run: tools/build_site.sh --use-built-game
       - name: Build previews of other branches
         run: tools/build_previews.sh
       - uses: actions/upload-pages-artifact@v5
