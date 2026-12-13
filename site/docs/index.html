@@ -22,7 +22,7 @@ function md(src) {
   return out.join("\n");
 }
 async function show(id) {
-  tabs.innerHTML = DOCS.map(([k, t]) => `<a class="btn" style="${k === id ? "border-color:var(--accent)" : ""}" href="#${k}">${t}</a>`).join("");
+  tabs.innerHTML = DOCS.map(([k, t]) => `<a class="btn" ${k === id ? 'aria-current="page"' : ""} href="#${k}">${t}</a>`).join("");
   const r = await fetch(`${ROOT}data/docs/${id}.md`);
   document.getElementById("md").innerHTML = r.ok ? md(await r.text()) : '<div class="empty">Document not found.</div>';
 }

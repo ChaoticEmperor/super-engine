@@ -2,7 +2,7 @@
 <title>Assets - super-engine</title><link rel="stylesheet" href="../css/site.css"><script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script></head>
 <body data-root="../"><main><div class="split">
 <div class="side"><div class="controls">
-<input type="search" id="q" placeholder="Search name, tag, description...">
+<input type="search" id="q" placeholder="Search assets" aria-label="Search assets">
 <div class="bar"><select id="cat"></select><select id="kind"><option value="">All types</option><option>model</option><option>image</option><option>audio</option><option>other</option></select></div>
 <div id="tags"></div><div class="muted" id="count"></div></div>
 <div class="list" id="list"></div></div>
@@ -55,7 +55,7 @@ async function choose(a) {
     else { ph.hidden = false; ph.textContent = "No preview for ." + a.ext; }
   }
   info.innerHTML = `<div class="bar"><strong>${esc(a.name)}</strong><span class="badge">${esc(a.category)}</span>${a.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join("")}<span style="flex:1"></span><a class="btn" href="../${esc(a.file)}" download>Download</a></div><div class="muted">${esc(a.description)} <code>${esc(a.file.replace("files/", "assets/"))}</code></div>${extra}`
-    + (a.kind === "model" ? '<div class="bar" style="margin-top:8px"><label><input type="checkbox" id="wf"> wireframe</label><label><input type="checkbox" id="gr" checked> grid</label><label><input type="checkbox" id="bb"> bounds</label><label><input type="checkbox" id="qd"> quad view</label><label><input type="checkbox" id="qo"> free view orthographic</label></div>' : "");
+    + (a.kind === "model" ? '<div class="bar" style="margin-top:8px"><label class="toggle"><input type="checkbox" id="wf"><span>wireframe</span></label><label class="toggle"><input type="checkbox" id="gr" checked><span>grid</span></label><label class="toggle"><input type="checkbox" id="bb"><span>bounds</span></label><label class="toggle"><input type="checkbox" id="qd"><span>quad view</span></label><label class="toggle"><input type="checkbox" id="qo"><span>free view orthographic</span></label></div>' : "");
   if (a.kind === "model") { wf.onchange = () => viewer.setWireframe(wf.checked); gr.onchange = () => viewer.setGrid(gr.checked); bb.onchange = () => viewer.setBounds(bb.checked); qd.onchange = () => viewer.setQuad(qd.checked); qo.onchange = () => viewer.setQuadOrtho(qo.checked); viewer.setQuad(false); }
 }
 render();
