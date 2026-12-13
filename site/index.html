@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>super-engine</title><link rel="stylesheet" href="css/site.css"></head>
+<body data-root=""><main><div class="wrap">
+<h1>super-engine</h1><p class="sub">Game hub: assets, animations, experiments, progress and design docs.</p>
+<div class="grid">
+<a class="card" href="assets/"><h3>Assets</h3><p>Browse every game asset by category and tag, with a GLB 3D viewer.</p></a>
+<a class="card" href="animations/"><h3>Animations</h3><p>Play, scrub and inspect animation clips in any GLB.</p></a>
+<a class="card" href="experiments/"><h3>Experiments</h3><p>Prototypes and test pages.</p></a>
+<a class="card" href="progress/"><h3>Progress</h3><p>Milestones and task completion.</p></a>
+<a class="card" href="docs/"><h3>Game bible &amp; plan</h3><p>Design documents.</p></a>
+<a class="card" href="game/"><h3>Play the game</h3><p>Godot web build.</p></a>
+</div>
+<h2>At a glance</h2><div id="glance" class="grid"></div>
+</div></main>
+<script type="module">
+import {getJSON} from "./js/common.js";
+const box=document.getElementById("glance");
+const add=(t,v)=>box.insertAdjacentHTML("beforeend",`<div class="card"><h3>${v}</h3><p>${t}</p></div>`);
+try{const a=(await getJSON("data/assets.json")).assets;add("assets",a.length);add("categories",new Set(a.map(x=>x.category)).size);}catch{}
+try{const e=(await getJSON("data/experiments.json")).experiments;add("experiments",e.length);}catch{}
+try{const m=(await getJSON("data/progress.json")).milestones;const t=m.flatMap(x=>x.tasks);add("tasks done",`${t.filter(x=>x.done).length} / ${t.length}`);}catch{}
+</script></body></html>

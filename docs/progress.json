@@ -1,0 +1,16 @@
+{
+  "milestones": [
+    {"id": "m0", "title": "M0 - Foundations", "description": "Tooling, site and project skeleton.", "due": "2026-12-20", "status": "active",
+     "tasks": [
+       {"title": "Environment with Godot, Blender and Sculta", "done": true, "tags": ["tooling"]},
+       {"title": "GitHub Pages deploy of the web build", "done": true, "tags": ["tooling"]},
+       {"title": "Asset, animation and experiment viewers", "done": true, "tags": ["site"]},
+       {"title": "Write the game bible", "done": false, "tags": ["design"]},
+       {"title": "Write the plan", "done": false, "tags": ["design"]}
+     ]},
+    {"id": "m1", "title": "M1 - First playable", "description": "Replace this with your real milestone.", "due": "", "status": "planned",
+     "tasks": [
+       {"title": "Example task", "done": false, "tags": ["example"]}
+     ]}
+  ]
+}

@@ -1,4 +1,4 @@
-name: Deploy Godot web build to GitHub Pages
+name: Deploy site to GitHub Pages
 
 on:
   push:
@@ -31,14 +31,11 @@ jobs:
           TPL="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
           mkdir -p "$TPL"
           unzip -q -o -j tpl.tpz 'templates/web*' 'templates/version.txt' -d "$TPL"
-      - name: Export
-        run: |
-          mkdir -p build/web
-          godot --headless --path game --import || true
-          godot --headless --path game --export-release Web
+      - name: Build site
+        run: tools/build_site.sh --with-game
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: build/site
   deploy:
     needs: build
     runs-on: ubuntu-latest
