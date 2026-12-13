@@ -173,6 +173,7 @@ export function createViewer(container) {
   api.setTime = (t) => { if (current) { current.paused = true; current.time = t; mixer.update(0); } };
   api.setQuad = (v) => { quad = v; if (!v) scene.background = new THREE.Color(0x14161c); resize(); };
   api.setQuadOrtho = (v) => { quadOrtho = v; };
+  api.setAutoRotate = (v, sp = 1.2) => { controls.autoRotate = v; controls.autoRotateSpeed = sp; };
   api.setGrid = (v) => { gridOn = v; grid.visible = v; };
   api.setWireframe = (v) => model && model.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => { m.wireframe = v; }); });
   api.setBounds = (v) => {

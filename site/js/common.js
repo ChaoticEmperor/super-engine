@@ -6,7 +6,7 @@ const inPreview = location.pathname.includes("/preview/");
 const rel = location.pathname.slice(new URL(ROOT, location.href).pathname.length).replace(/index\.html$/, "");
 const nav = document.createElement("nav");
 nav.className = "top";
-nav.innerHTML = '<a class="brand" href="' + ROOT + '">super-engine' + (inPreview ? " (preview)" : "") + '</a>' + LINKS.filter(([p]) => !(inPreview && p === "game/")).map(([p, t]) => {
+nav.innerHTML = '<a class="brand" href="' + ROOT + '"><svg class="logo" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15 3 3" stroke="#6bb04f" stroke-width="2.2" stroke-linecap="round"/><path d="M3 15 15 15" stroke="#e0483f" stroke-width="2.2" stroke-linecap="round"/><path d="M3 15 10.5 9" stroke="#3d82e0" stroke-width="2.2" stroke-linecap="round"/></svg>' + 'super-engine' + (inPreview ? " (preview)" : "") + '</a>' + LINKS.filter(([p]) => !(inPreview && p === "game/")).map(([p, t]) => {
   const on = p ? rel.startsWith(p) : rel === "";
   return `<a href="${ROOT}${p}" class="${on ? "on" : ""}">${t}</a>`;
 }).join("");
