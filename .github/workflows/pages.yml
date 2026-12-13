@@ -1,5 +1,7 @@
 name: Deploy site to GitHub Pages
 
+# Runs on main pushes, and is started by preview-trigger.yml whenever another branch is pushed.
+# It always runs from main so the github-pages environment accepts the deploy.
 on:
   push:
     branches: [main]
@@ -22,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Install Godot and web export templates
         run: |
           REL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
@@ -33,6 +37,8 @@ jobs:
           unzip -q -o -j tpl.tpz 'templates/web*' 'templates/version.txt' -d "$TPL"
       - name: Build site
         run: tools/build_site.sh --with-game
+      - name: Build previews of other branches
+        run: tools/build_previews.sh
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/site

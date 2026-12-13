@@ -5,6 +5,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 site = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "build" / "site"
+root = Path(sys.argv[2]) if len(sys.argv) > 2 else root   # checkout holding assets/
 KINDS = {"model": {".glb", ".gltf"}, "image": {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"},
          "audio": {".ogg", ".wav", ".mp3"}}
 

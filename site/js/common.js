@@ -2,11 +2,12 @@
 export const ROOT = document.body.dataset.root || "";
 const LINKS = [["", "Home"], ["assets/", "Assets"], ["animations/", "Animations"], ["experiments/", "Experiments"],
   ["progress/", "Progress"], ["docs/", "Bible & Plan"], ["game/", "Play game"]];
+const inPreview = location.pathname.includes("/preview/");
+const rel = location.pathname.slice(new URL(ROOT, location.href).pathname.length).replace(/index\.html$/, "");
 const nav = document.createElement("nav");
 nav.className = "top";
-nav.innerHTML = '<a class="brand" href="' + ROOT + '">super-engine</a>' + LINKS.map(([p, t]) => {
-  const here = location.pathname.replace(/index\.html$/, "");
-  const on = p ? here.includes("/" + p) : /\/super-engine\/$|^\/$/.test(here) || here.endsWith("/build/site/");
+nav.innerHTML = '<a class="brand" href="' + ROOT + '">super-engine' + (inPreview ? " (preview)" : "") + '</a>' + LINKS.filter(([p]) => !(inPreview && p === "game/")).map(([p, t]) => {
+  const on = p ? rel.startsWith(p) : rel === "";
   return `<a href="${ROOT}${p}" class="${on ? "on" : ""}">${t}</a>`;
 }).join("");
 document.body.prepend(nav);
