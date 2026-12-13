@@ -16,6 +16,9 @@ export async function getJSON(path) {
   if (!r.ok) throw new Error(path + ": " + r.status);
   return r.json();
 }
+// Loading state: a spinner and a message, with an optional live percentage (set by setProgress).
+export const loadingHTML = (text) => `<div class="loader" role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><span>${text}<b class="pct"></b></span></div>`;
+export const setProgress = (root, f) => { const el = root.querySelector(".pct"); if (el) el.textContent = f > 0 && f < 1 ? " " + Math.round(f * 100) + "%" : ""; };
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const fmtSize = (b) => (b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB");
 

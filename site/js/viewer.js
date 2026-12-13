@@ -116,7 +116,7 @@ export function createViewer(container) {
     api.clips = [];
   }
 
-  api.load = (url) => new Promise((resolve, reject) => {
+  api.load = (url, onProgress) => new Promise((resolve, reject) => {
     clear();
     loader.load(url, (gltf) => {
       model = gltf.scene;
@@ -155,7 +155,7 @@ export function createViewer(container) {
       api.stats = { triangles: Math.round(tris), vertices: verts, materials: mats.size, textures: tex.size,
         animations: gltf.animations.length, size: [size.x, size.y, size.z].map((n) => +n.toFixed(3)) };
       resolve(api);
-    }, undefined, reject);
+    }, (e) => { if (onProgress && e.lengthComputable) onProgress(e.loaded / e.total); }, reject);
   });
 
   api.play = (i, { loop = true } = {}) => {
