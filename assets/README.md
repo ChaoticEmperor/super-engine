@@ -10,3 +10,11 @@ next to a file to give it a title, description and extra tags:
 
 The asset viewer (`/assets/`) is built from this folder on every deploy. Supported: `.glb`/`.gltf` (3D viewer),
 images, audio and anything else as a download.
+
+## URLs
+
+- Asset viewer: https://chaoticemperor.github.io/super-engine/assets/
+- A single asset opens directly: `https://chaoticemperor.github.io/super-engine/assets/#files%2Fprops%2Fsample-crate.glb`
+- Raw files (after the next deploy): `https://chaoticemperor.github.io/super-engine/files/<category>/<file>`, for example `.../files/props/sample-crate.glb`
+- Animation viewer: https://chaoticemperor.github.io/super-engine/animations/
+- Game: https://chaoticemperor.github.io/super-engine/game/
