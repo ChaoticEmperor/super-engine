@@ -23,7 +23,7 @@ function md(src) {
 }
 async function show(id) {
   tabs.innerHTML = DOCS.map(([k, t]) => `<a class="btn" ${k === id ? 'aria-current="page"' : ""} href="#${k}">${t}</a>`).join("");
-  const r = await fetch(`${ROOT}data/docs/${id}.md`);
+  const r = await fetch(`${ROOT}data/docs/${id}.md`, { cache: "no-cache" });
   document.getElementById("md").innerHTML = r.ok ? md(await r.text()) : '<div class="empty">Document not found.</div>';
 }
 const go = () => show(DOCS.some(d => d[0] === location.hash.slice(1)) ? location.hash.slice(1) : DOCS[0][0]);
