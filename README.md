@@ -25,5 +25,5 @@ Quick links
 
 The version is in the `VERSION` file as `<channel>-<feature>-<major>-<minor>` (for example `expt-0-1-3`). Every page shows `build-<branch>/<version>` in the bottom-right corner; tap it for the commit and build time.
 
-Pushing to `main` deploys the site. Pushing any other branch adds a preview under `/preview/<branch>/`.
+Pushing to `main` deploys the site. Branch previews (`/preview/<branch>/`) are built on request: add `[preview]` to a commit message on the branch and push, or run the "Deploy site to GitHub Pages" workflow by hand from the Actions tab.
 Build locally with `tools/build_site.sh` (output in `build/site`).

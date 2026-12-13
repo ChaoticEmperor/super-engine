@@ -1,6 +1,8 @@
 name: Refresh branch previews
 
-# Pushing any branch other than main asks main's deploy workflow to rebuild the site with a preview of that branch.
+# Previews are rebuilt on request only, so ordinary pushes do not start a deploy.
+# To publish a branch preview: put [preview] in a commit message on that branch and push,
+# or run "Deploy site to GitHub Pages" by hand from the Actions tab (it builds every branch).
 on:
   push:
     branches-ignore: [main]
@@ -11,6 +13,7 @@ permissions:
 
 jobs:
   trigger:
+    if: contains(github.event.head_commit.message, '[preview]')
     runs-on: ubuntu-latest
     steps:
       - env:
