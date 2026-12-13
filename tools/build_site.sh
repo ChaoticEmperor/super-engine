@@ -52,4 +52,12 @@ assert "</body>" in html
 open(p, "w", encoding="utf-8").write(html.replace("</body>", stamp + "</body>", 1))
 PY
 fi
+# Salt every script and page with the build id. GitHub Pages once kept empty copies of a few files from an
+# interrupted deploy and kept serving them, because identical content maps to the same stored file.
+# A unique line per build makes every deploy upload fresh copies.
+SALT="$(git rev-parse --short HEAD 2>/dev/null || echo local)-$(date +%s)"
+find "$OUT" -type f -name '*.js' -exec sh -c 'printf "\n// build %s\n" "$1" >> "$2"' _ "$SALT" {} \;
+find "$OUT" -type f -name '*.html' -exec sh -c 'printf "\n<!-- build %s -->\n" "$1" >> "$2"' _ "$SALT" {} \;
+EMPTY="$(find "$OUT" -type f -empty)"
+[ -z "$EMPTY" ] || { echo "Empty files in the build:" >&2; echo "$EMPTY" >&2; exit 1; }
 echo "Site built in $OUT"
