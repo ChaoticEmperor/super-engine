@@ -10,7 +10,7 @@ for ref in $(git for-each-ref --sort=-committerdate --format='%(refname:short)' 
   br="${ref#origin/}"; slug="$(echo "$br" | sed 's/[^A-Za-z0-9._-]/-/g')"
   wt="$(mktemp -d)"
   if git worktree add -q --detach "$wt" "$ref" 2>/dev/null && [ -d "$wt/site" ]; then
-    if OUT_DIR="$DEST/$slug" SRC_DIR="$wt" tools/build_site.sh >/dev/null 2>&1; then
+    if OUT_DIR="$DEST/$slug" SRC_DIR="$wt" BUILD_BRANCH="$br" tools/build_site.sh >/dev/null 2>&1; then
       when="$(git log -1 --format=%cs "$ref")"
       rows="$rows<a class=\"card\" href=\"$slug/\"><h3>$br</h3><p>last commit $when</p></a>"
       echo "preview: $br -> preview/$slug/"

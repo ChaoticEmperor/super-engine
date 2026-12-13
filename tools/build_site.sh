@@ -15,6 +15,16 @@ mkdir -p "$OUT/data/docs"
 cp "$SRC"/docs/*.md "$OUT/data/docs/" 2>/dev/null || true
 cp "$SRC"/docs/*.json "$OUT/data/" 2>/dev/null || true
 python3 "$TOOLS/build_manifests.py" "$OUT" "$SRC"
+# Build stamp shown in the corner of every page: build-<branch>/<VERSION> plus commit and time.
+BRANCH="${BUILD_BRANCH:-${GITHUB_REF_NAME:-$(git -C "$SRC" rev-parse --abbrev-ref HEAD 2>/dev/null || echo local)}}"
+VER="$(tr -d '[:space:]' < "$SRC/VERSION" 2>/dev/null || true)"; VER="${VER:-expt-0-0-0}"
+SHA="$(git -C "$SRC" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+python3 - "$OUT/data/build.json" "$BRANCH" "$VER" "$SHA" <<'PY'
+import json, sys, datetime
+out, branch, ver, sha = sys.argv[1:5]
+json.dump({"label": f"build-{branch.replace('/', '-')}/{ver}", "branch": branch, "version": ver, "sha": sha,
+           "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}, open(out, "w"))
+PY
 if [ "${1:-}" = "--with-game" ]; then
   mkdir -p build/web
   godot --headless --path game --import >/dev/null 2>&1 || true

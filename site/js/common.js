@@ -18,3 +18,17 @@ export async function getJSON(path) {
 }
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const fmtSize = (b) => (b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB");
+
+// Build stamp, bottom-right: tells you which build you are looking at. Tap it for commit and time.
+(async () => {
+  try {
+    const b = await getJSON("data/build.json");
+    const el = document.createElement("div");
+    el.id = "buildstamp";
+    el.textContent = b.label;
+    el.title = `${b.label} - commit ${b.sha} - built ${b.built}`;
+    let open = false;
+    el.onclick = () => { open = !open; el.textContent = open ? `${b.label} \u00b7 ${b.sha} \u00b7 ${b.built}` : b.label; };
+    document.body.appendChild(el);
+  } catch {}
+})();
