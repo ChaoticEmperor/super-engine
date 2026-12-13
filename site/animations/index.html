@@ -3,13 +3,13 @@
 <body data-root="../"><main><div class="split">
 <div class="side"><div class="controls">
 <div class="muted">Models with animations from the asset library, or drop / open any .glb file.</div>
-<label class="btn" style="text-align:center">Open .glb file...<input type="file" id="file" accept=".glb,.gltf" hidden></label></div>
+<label class="btn">Open a .glb file<input type="file" id="file" accept=".glb,.gltf" hidden></label></div>
 <div class="list" id="models"></div><div class="cat">Clips</div><div class="list" id="clips" style="flex:2"></div></div>
 <div class="stage"><div class="view" id="view"><div class="ph" id="ph">Pick a model with animations, or drop a .glb here</div></div>
-<div class="info"><div class="bar"><button id="pp">Pause</button><input type="range" id="scrub" min="0" max="1" step="0.001" value="0">
-<span id="time" class="muted" style="min-width:110px">0.00 / 0.00 s</span>
-<label>Speed <select id="spd"><option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select></label>
-<label><input type="checkbox" id="loop" checked> loop</label><label><input type="checkbox" id="wf"> wireframe</label><label><input type="checkbox" id="qd"> quad view</label></div>
+<div class="info"><div class="bar"><button id="pp" class="btn-primary" style="min-width:96px">Pause</button><input type="range" id="scrub" class="grow" min="0" max="1" step="0.001" value="0" aria-label="Animation time">
+<span id="time" class="muted" style="min-width:112px;font-family:var(--mono);font-size:13px">0.00 / 0.00 s</span>
+<label class="field">Speed <select id="spd" aria-label="Speed"><option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select></label>
+<label class="toggle"><input type="checkbox" id="loop" checked><span>loop</span></label><label class="toggle"><input type="checkbox" id="wf"><span>wireframe</span></label><label class="toggle"><input type="checkbox" id="qd"><span>quad view</span></label></div>
 <div class="muted" id="meta" style="margin-top:6px"></div></div></div></div></main>
 <script type="module">
 import {getJSON, esc} from "../js/common.js";
