@@ -55,8 +55,8 @@ async function choose(a) {
     else { ph.hidden = false; ph.textContent = "No preview for ." + a.ext; }
   }
   info.innerHTML = `<div class="bar"><strong>${esc(a.name)}</strong><span class="badge">${esc(a.category)}</span>${a.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join("")}<span style="flex:1"></span><a class="btn" href="../${esc(a.file)}" download>Download</a></div><div class="muted">${esc(a.description)} <code>${esc(a.file.replace("files/", "assets/"))}</code></div>${extra}`
-    + (a.kind === "model" ? '<div class="bar" style="margin-top:8px"><label><input type="checkbox" id="wf"> wireframe</label><label><input type="checkbox" id="gr" checked> grid</label><label><input type="checkbox" id="bb"> bounds</label></div>' : "");
-  if (a.kind === "model") { wf.onchange = () => viewer.setWireframe(wf.checked); gr.onchange = () => viewer.setGrid(gr.checked); bb.onchange = () => viewer.setBounds(bb.checked); }
+    + (a.kind === "model" ? '<div class="bar" style="margin-top:8px"><label><input type="checkbox" id="wf"> wireframe</label><label><input type="checkbox" id="gr" checked> grid</label><label><input type="checkbox" id="bb"> bounds</label><label><input type="checkbox" id="qd"> quad view</label><label><input type="checkbox" id="qo"> free view orthographic</label></div>' : "");
+  if (a.kind === "model") { wf.onchange = () => viewer.setWireframe(wf.checked); gr.onchange = () => viewer.setGrid(gr.checked); bb.onchange = () => viewer.setBounds(bb.checked); qd.onchange = () => viewer.setQuad(qd.checked); qo.onchange = () => viewer.setQuadOrtho(qo.checked); viewer.setQuad(false); }
 }
 render();
 const h = decodeURIComponent(location.hash.slice(1)); const first = assets.find(a => a.file === h);

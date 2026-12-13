@@ -9,7 +9,7 @@
 <div class="info"><div class="bar"><button id="pp">Pause</button><input type="range" id="scrub" min="0" max="1" step="0.001" value="0">
 <span id="time" class="muted" style="min-width:110px">0.00 / 0.00 s</span>
 <label>Speed <select id="spd"><option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select></label>
-<label><input type="checkbox" id="loop" checked> loop</label><label><input type="checkbox" id="wf"> wireframe</label></div>
+<label><input type="checkbox" id="loop" checked> loop</label><label><input type="checkbox" id="wf"> wireframe</label><label><input type="checkbox" id="qd"> quad view</label></div>
 <div class="muted" id="meta" style="margin-top:6px"></div></div></div></div></main>
 <script type="module">
 import {getJSON, esc} from "../js/common.js";
@@ -40,6 +40,7 @@ pp.onclick = () => { paused = !paused; viewer.setPaused(paused); pp.textContent 
 spd.onchange = () => viewer.setSpeed(+spd.value);
 loop.onchange = () => viewer.clips.length && play(idx);
 wf.onchange = () => viewer.setWireframe(wf.checked);
+qd.onchange = () => viewer.setQuad(qd.checked);
 scrub.oninput = () => { scrubbing = true; paused = true; pp.textContent = "Play"; viewer.setTime(+scrub.value); };
 scrub.onchange = () => { scrubbing = false; };
 setInterval(() => { const a = viewer.action(); if (!a || scrubbing) return; const d = a.getClip().duration, t = a.time % (d || 1);

@@ -21,6 +21,15 @@ export function createViewer(container) {
   const loader = new GLTFLoader();
   const clock = new THREE.Clock();
   let model = null, mixer = null, current = null, speed = 1, boxHelper = null;
+  let quad = false, quadOrtho = false, bounds = null;
+  const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
+  const VIEWS = [
+    { name: 'Front', dir: [0, 0, 1], up: [0, 1, 0] },
+    { name: 'Back', dir: [0, 0, -1], up: [0, 1, 0] },
+    { name: 'Top', dir: [0, 1, 0], up: [0, 0, -1] },
+    { name: 'Free', free: true },
+  ];
+  const labels = VIEWS.map((v) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;color:#9aa3b2;font:600 12px system-ui;padding:4px 8px;background:#0f1115aa;border-radius:4px'; d.hidden = true; container.appendChild(d); return d; });
   const api = { clips: [], scene, camera, renderer, controls, THREE };
 
   function resize() {
@@ -31,16 +40,70 @@ export function createViewer(container) {
   }
   new ResizeObserver(resize).observe(container);
   resize();
+  // Viewport rectangle (x, y from bottom-left, w, h) for quadrant i, with a 2px gap.
+  function rect(i) {
+    const W = container.clientWidth, H = container.clientHeight, w = W / 2, h = H / 2;
+    const col = i % 2, row = Math.floor(i / 2);
+    return [col * w + 1, (1 - row) * h + 1, w - 2, h - 2];
+  }
+  function orthoFor(v, aspect) {
+    const sz = bounds.getSize(new THREE.Vector3()), c = bounds.getCenter(new THREE.Vector3());
+    const [dx, dy, dz] = v.dir;
+    const wd = dy ? sz.x : dz ? sz.x : sz.z, hd = dy ? sz.z : sz.y;   // extents seen across / up the screen
+    let hh = Math.max(hd, wd / aspect) / 2 * 1.25 + 1e-4;
+    ortho.left = -hh * aspect; ortho.right = hh * aspect; ortho.top = hh; ortho.bottom = -hh;
+    const far = Math.max(sz.length(), 1) * 4;
+    ortho.near = -far; ortho.far = far;
+    ortho.position.copy(c).add(new THREE.Vector3(dx, dy, dz).multiplyScalar(far / 2));
+    ortho.up.set(...v.up); ortho.lookAt(c); ortho.updateProjectionMatrix();
+    return ortho;
+  }
+  const perspToOrtho = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
+  function render() {
+    const W = container.clientWidth, H = container.clientHeight;
+    if (!quad || !bounds) {
+      renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+      renderer.render(scene, camera); labels.forEach((l) => { l.hidden = true; }); return;
+    }
+    renderer.setScissorTest(true);
+    renderer.setClearColor(0x0f1115, 1); renderer.setScissor(0, 0, W, H); renderer.setViewport(0, 0, W, H); renderer.clear();
+    VIEWS.forEach((v, i) => {
+      const [x, y, w, h] = rect(i);
+      renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h);
+      let cam;
+      if (v.free) {
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        if (quadOrtho) {   // orthographic version of the orbit camera
+          const dist = camera.position.distanceTo(controls.target), hh = Math.tan(camera.fov * Math.PI / 360) * dist;
+          perspToOrtho.left = -hh * camera.aspect; perspToOrtho.right = hh * camera.aspect; perspToOrtho.top = hh; perspToOrtho.bottom = -hh;
+          perspToOrtho.near = -dist * 100; perspToOrtho.far = dist * 100; perspToOrtho.position.copy(camera.position);
+          perspToOrtho.quaternion.copy(camera.quaternion); perspToOrtho.updateProjectionMatrix(); cam = perspToOrtho;
+        } else cam = camera;
+      } else cam = orthoFor(v, w / h);
+      scene.background = new THREE.Color(v.free ? 0x14161c : 0x181b22);
+      renderer.render(scene, cam);
+      const l = labels[i]; l.hidden = false; l.textContent = v.free ? (quadOrtho ? 'Orthographic' : 'Perspective') : v.name + ' (ortho)';
+      l.style.left = (x + 6) + 'px'; l.style.top = (H - y - h + 6) + 'px';
+    });
+    camera.aspect = W / H; camera.updateProjectionMatrix();
+  }
+  // In quad mode only the free quadrant orbits; the others are fixed views.
+  const dom = renderer.domElement;
+  const inFree = (e) => { if (!quad) return true; const r = dom.getBoundingClientRect(); return e.clientX - r.left > r.width / 2 && e.clientY - r.top > r.height / 2; };
+  dom.addEventListener('pointerdown', (e) => { controls.enabled = inFree(e); }, true);
+  dom.addEventListener('wheel', (e) => { controls.enabled = inFree(e); }, true);
   renderer.setAnimationLoop(() => {
     if (mixer) mixer.update(clock.getDelta() * speed); else clock.getDelta();
     controls.update();
-    renderer.render(scene, camera);
+    if (quad && model) bounds = new THREE.Box3().setFromObject(model).union(animBounds || new THREE.Box3());
+    render();
   });
+  let animBounds = null;
 
   function clear() {
     if (model) scene.remove(model);
     if (boxHelper) scene.remove(boxHelper);
-    model = mixer = current = boxHelper = null;
+    model = mixer = current = boxHelper = bounds = animBounds = null;
     api.clips = [];
   }
 
@@ -67,6 +130,7 @@ export function createViewer(container) {
       camera.position.copy(center).add(new THREE.Vector3(1, 0.6, 1.4).normalize().multiplyScalar(radius * 2.6));
       camera.near = radius / 100; camera.far = radius * 100; camera.updateProjectionMatrix();
       grid.position.y = box.min.y;
+      animBounds = box.clone(); bounds = box.clone();
       let tris = 0, verts = 0; const mats = new Set(), tex = new Set();
       model.traverse((o) => {
         if (o.isMesh) {
@@ -97,6 +161,8 @@ export function createViewer(container) {
   api.setSpeed = (s) => { speed = s; };
   api.setPaused = (p) => { if (current) current.paused = p; };
   api.setTime = (t) => { if (current) { current.paused = true; current.time = t; mixer.update(0); } };
+  api.setQuad = (v) => { quad = v; if (!v) scene.background = new THREE.Color(0x14161c); resize(); };
+  api.setQuadOrtho = (v) => { quadOrtho = v; };
   api.setGrid = (v) => { grid.visible = v; };
   api.setWireframe = (v) => model && model.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => { m.wireframe = v; }); });
   api.setBounds = (v) => {
