@@ -2,6 +2,9 @@
 
 **Live site: https://chaoticemperor.github.io/super-engine/**
 
+- **Game:** https://chaoticemperor.github.io/super-engine/game/
+- **Assets:** https://chaoticemperor.github.io/super-engine/assets/ (raw files at `https://chaoticemperor.github.io/super-engine/files/<category>/<file>`)
+
 Quick links
 - [Assets and GLB viewer](https://chaoticemperor.github.io/super-engine/assets/) (with front/back/top quad view)
 - [Animations](https://chaoticemperor.github.io/super-engine/animations/)
