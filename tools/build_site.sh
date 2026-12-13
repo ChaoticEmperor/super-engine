@@ -33,5 +33,23 @@ fi
 if [ "${1:-}" = "--with-game" ] || [ "${1:-}" = "--use-built-game" ]; then
   [ -f build/web/index.html ] || { echo "No exported game in build/web" >&2; exit 1; }
   mkdir -p "$OUT/game" && cp -r build/web/. "$OUT/game/"
+  # Show the same build stamp (build-<branch>/<version>, tap for commit and time) over the game.
+  python3 - "$OUT/game/index.html" <<'PY'
+import sys
+p = sys.argv[1]
+html = open(p, encoding="utf-8").read()
+stamp = """<script>
+fetch("../data/build.json").then(r => r.json()).then(b => {
+  const el = document.createElement("div"); let open = false;
+  el.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:9999;background:#0f1115cc;color:#9aa3b2;border:1px solid #2a2f3a;border-radius:6px;padding:3px 8px;font:11px ui-monospace,Menlo,monospace;cursor:pointer;max-width:calc(100vw - 16px)";
+  el.textContent = b.label;
+  el.onclick = () => { open = !open; el.textContent = open ? b.label + " \\u00b7 " + b.sha + " \\u00b7 " + b.built : b.label; };
+  document.body.appendChild(el);
+}).catch(() => {});
+</script>
+"""
+assert "</body>" in html
+open(p, "w", encoding="utf-8").write(html.replace("</body>", stamp + "</body>", 1))
+PY
 fi
 echo "Site built in $OUT"
