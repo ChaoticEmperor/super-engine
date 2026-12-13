@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample experiment</title><link rel="stylesheet" href="../../css/site.css"></head>
+<body data-root="../../"><main><div class="wrap"><h1>Sample experiment</h1>
+<p class="sub">Copy this folder, rename it and build anything here.</p><canvas id="c" width="480" height="240" style="background:#14161c;border-radius:8px"></canvas></div></main>
+<script type="module">
+import "../../js/common.js";
+const g = c.getContext("2d"); let t = 0;
+(function loop() { g.clearRect(0, 0, 480, 240); g.fillStyle = "#6ea8ff"; g.beginPath(); g.arc(240 + Math.cos(t) * 120, 120 + Math.sin(t * 2) * 60, 14, 0, 7); g.fill(); t += .03; requestAnimationFrame(loop); })();
+</script></body></html>

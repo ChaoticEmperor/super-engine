@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Assembles the whole site into build/site: static pages, assets, docs and (if Godot is installed) the web game.
+# Usage: tools/build_site.sh [--with-game]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+TOOLS="$PWD/tools"
+SRC="${SRC_DIR:-$PWD}"   # the checkout whose content is published (a branch worktree for previews)
+OUT="${OUT_DIR:-build/site}"
+rm -rf "$OUT" && mkdir -p "$OUT"
+cp -r "$SRC/site/." "$OUT/"
+mkdir -p "$OUT/files"; [ -d "$SRC/assets" ] && cp -r "$SRC/assets/." "$OUT/files/" || true
+mkdir -p "$OUT/data/docs"
+cp "$SRC"/docs/*.md "$OUT/data/docs/" 2>/dev/null || true
+cp "$SRC"/docs/*.json "$OUT/data/" 2>/dev/null || true
+python3 "$TOOLS/build_manifests.py" "$OUT" "$SRC"
+if [ "${1:-}" = "--with-game" ]; then
+  mkdir -p build/web
+  godot --headless --path game --import >/dev/null 2>&1 || true
+  godot --headless --path game --export-release Web
+  mkdir -p "$OUT/game" && cp -r build/web/. "$OUT/game/"
+fi
+echo "Site built in $OUT"

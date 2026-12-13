@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Bible & Plan - super-engine</title><link rel="stylesheet" href="../css/site.css"></head>
+<body data-root="../"><main><div class="wrap"><div class="bar" id="tabs" style="margin-bottom:16px"></div><div class="md" id="md"></div></div></main>
+<script type="module">
+import {ROOT, esc} from "../js/common.js";
+const DOCS = [["game-bible", "Game Bible"], ["plan", "Plan"]];
+// Small markdown renderer: headings, lists, tables, quotes, code, bold/italic, links, paragraphs.
+function inline(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>'); }
+function md(src) {
+  const out = []; const L = src.split("\n"); let i = 0;
+  while (i < L.length) {
+    const l = L[i]; let m;
+    if (!l.trim()) { i++; continue; }
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); i++; continue; }
+    if (l.startsWith("```")) { const b = []; i++; while (i < L.length && !L[i].startsWith("```")) b.push(L[i++]); i++; out.push(`<pre><code>${esc(b.join("\n"))}</code></pre>`); continue; }
+    if (l.startsWith(">")) { const b = []; while (i < L.length && L[i].startsWith(">")) b.push(L[i++].replace(/^>\s?/, "")); out.push(`<blockquote>${inline(b.join(" "))}</blockquote>`); continue; }
+    if (l.startsWith("|")) { const b = []; while (i < L.length && L[i].startsWith("|")) b.push(L[i++]); const cells = r => r.replace(/^\||\|$/g, "").split("|").map(c => inline(c.trim()));
+      out.push("<table><tr>" + cells(b[0]).map(c => `<th>${c}</th>`).join("") + "</tr>" + b.slice(2).map(r => "<tr>" + cells(r).map(c => `<td>${c}</td>`).join("") + "</tr>").join("") + "</table>"); continue; }
+    if (/^\s*([-*]|\d+\.)\s/.test(l)) { const ord = /^\s*\d+\./.test(l), b = []; while (i < L.length && /^\s*([-*]|\d+\.)\s/.test(L[i])) b.push(`<li>${inline(L[i++].replace(/^\s*([-*]|\d+\.)\s/, ""))}</li>`); out.push(`<${ord ? "ol" : "ul"}>${b.join("")}</${ord ? "ol" : "ul"}>`); continue; }
+    const b = []; while (i < L.length && L[i].trim() && !/^(#|>|\||```|\s*([-*]|\d+\.)\s)/.test(L[i])) b.push(L[i++]); out.push(`<p>${inline(b.join(" "))}</p>`);
+  }
+  return out.join("\n");
+}
+async function show(id) {
+  tabs.innerHTML = DOCS.map(([k, t]) => `<a class="btn" style="${k === id ? "border-color:var(--accent)" : ""}" href="#${k}">${t}</a>`).join("");
+  const r = await fetch(`${ROOT}data/docs/${id}.md`);
+  document.getElementById("md").innerHTML = r.ok ? md(await r.text()) : '<div class="empty">Document not found.</div>';
+}
+const go = () => show(DOCS.some(d => d[0] === location.hash.slice(1)) ? location.hash.slice(1) : DOCS[0][0]);
+addEventListener("hashchange", go); go();
+</script></body></html>
