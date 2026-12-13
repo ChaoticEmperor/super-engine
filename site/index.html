@@ -1,23 +1,59 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>super-engine</title><link rel="stylesheet" href="css/site.css"></head>
-<body data-root=""><main><div class="wrap">
-<h1>super-engine</h1><p class="sub">Game hub: assets, animations, experiments, progress and design docs.</p>
-<div class="grid">
-<a class="card" href="assets/"><h3>Assets</h3><p>Browse every game asset by category and tag, with a GLB 3D viewer.</p></a>
-<a class="card" href="animations/"><h3>Animations</h3><p>Play, scrub and inspect animation clips in any GLB.</p></a>
-<a class="card" href="experiments/"><h3>Experiments</h3><p>Prototypes and test pages.</p></a>
-<a class="card" href="progress/"><h3>Progress</h3><p>Milestones and task completion.</p></a>
-<a class="card" href="docs/"><h3>Game bible &amp; plan</h3><p>Design documents.</p></a>
-<a class="card" href="preview/"><h3>Branch previews</h3><p>Try work from other branches before merging.</p></a>
-<a class="card" href="game/"><h3>Play the game</h3><p>Godot web build.</p></a>
+<title>super-engine</title><link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script></head>
+<body data-root=""><main><div class="home">
+<section class="hero">
+<div>
+<h1>Check the game's assets, animations and progress</h1>
+<p class="status" id="status">Loading the latest numbers.</p>
+<div class="actions"><a class="btn-primary" href="assets/">Open assets</a><a class="btn-quiet" href="game/">Play the game</a></div>
 </div>
-<h2>At a glance</h2><div id="glance" class="grid"></div>
+<figure class="stage-home" style="margin:0"><div class="view" id="view"></div>
+<figcaption><span id="cap">Loading a model.</span><a id="caplink" href="assets/">Open in assets</a></figcaption></figure>
+</section>
+<section class="sect"><h2>Progress</h2><div class="pr">
+<div><p class="big" id="ms-title">Loading.</p><div class="progress"><i id="ms-bar" style="width:0"></i></div><p class="meta" id="ms-meta"></p></div>
+<div><ul class="open-list" id="next"></ul></div></div></section>
+<section class="sect"><h2>Pages</h2><nav class="rows" aria-label="Site pages">
+<a class="row" href="assets/"><b>Assets</b><span>Every model, image and sound, by category and tag, with a 3D viewer and quad view</span><code>/assets</code></a>
+<a class="row" href="animations/"><b>Animations</b><span>Play, scrub and slow down the clips in any GLB</span><code>/animations</code></a>
+<a class="row" href="experiments/"><b>Experiments</b><span>Prototypes and test pages, listed automatically</span><code>/experiments</code></a>
+<a class="row" href="progress/"><b>Progress</b><span>Milestones and task completion</span><code>/progress</code></a>
+<a class="row" href="docs/"><b>Bible and plan</b><span>The game bible and the plan, written in Markdown</span><code>/docs</code></a>
+<a class="row" href="game/"><b>Game</b><span>The latest Godot web build</span><code>/game</code></a>
+<a class="row" href="preview/"><b>Branch previews</b><span>Try work from other branches before it merges</span><code>/preview</code></a>
+</nav></section>
 </div></main>
 <script type="module">
-import {getJSON} from "./js/common.js";
-const box=document.getElementById("glance");
-const add=(t,v)=>box.insertAdjacentHTML("beforeend",`<div class="card"><h3>${v}</h3><p>${t}</p></div>`);
-try{const a=(await getJSON("data/assets.json")).assets;add("assets",a.length);add("categories",new Set(a.map(x=>x.category)).size);}catch{}
-try{const e=(await getJSON("data/experiments.json")).experiments;add("experiments",e.length);}catch{}
-try{const m=(await getJSON("data/progress.json")).milestones;const t=m.flatMap(x=>x.tasks);add("tasks done",`${t.filter(x=>x.done).length} / ${t.length}`);}catch{}
+import {getJSON, esc} from "./js/common.js";
+import {createViewer} from "./js/viewer.js";
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let assets = [], tasksDone = 0, tasksAll = 0, exp = 0, cur = null;
+try { assets = (await getJSON("data/assets.json")).assets; } catch {}
+try { exp = (await getJSON("data/experiments.json")).experiments.length; } catch {}
+try {
+  const ms = (await getJSON("data/progress.json")).milestones, all = ms.flatMap(m => m.tasks);
+  tasksAll = all.length; tasksDone = all.filter(t => t.done).length;
+  cur = ms.find(m => m.status === "active") || ms.find(m => m.tasks.some(t => !t.done)) || ms[0];
+} catch {}
+const cats = new Set(assets.map(a => a.category)).size;
+$("status").innerHTML = `<b>${assets.length} ${assets.length === 1 ? "asset" : "assets"}</b> in ${cats} ${cats === 1 ? "category" : "categories"}, <b>${exp} ${exp === 1 ? "experiment" : "experiments"}</b>, and <b>${tasksDone} of ${tasksAll} tasks</b> done.`;
+if (cur) {
+  const d = cur.tasks.filter(t => t.done).length, pct = cur.tasks.length ? Math.round(d / cur.tasks.length * 100) : 0;
+  $("ms-title").textContent = cur.title; $("ms-bar").style.width = pct + "%";
+  $("ms-meta").textContent = `${d} of ${cur.tasks.length} done, ${pct}%${cur.due ? ", due " + cur.due : ""}`;
+  $("next").innerHTML = cur.tasks.filter(t => !t.done).slice(0, 4).map(t => `<li><i></i><span>${esc(t.title)}</span></li>`).join("") || '<li class="muted">Every task in this milestone is done.</li>';
+} else { $("ms-title").textContent = "No milestones yet."; }
+// The hero shows a real asset, preferring one with animation.
+const models = assets.filter(a => a.kind === "model");
+const pick = models.find(a => /anim/i.test(a.category + a.tags.join())) || models[0];
+if (pick) {
+  try {
+    const v = createViewer($("view")); await v.load(pick.file);
+    v.setAutoRotate(!calm, 1.4); if (v.clips.length && !calm) v.play(0);
+    const s = v.stats; $("cap").innerHTML = `<b>${esc(pick.name)}</b> ${s.triangles.toLocaleString()} triangles${s.animations ? ", " + s.animations + " " + (s.animations === 1 ? "clip" : "clips") : ""}`;
+    $("caplink").href = "assets/#" + encodeURIComponent(pick.file);
+  } catch { $("cap").textContent = "The model could not be loaded."; }
+} else { $("cap").textContent = "Add a .glb to assets/ to see it here."; }
 </script></body></html>
