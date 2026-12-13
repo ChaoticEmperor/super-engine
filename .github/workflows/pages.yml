@@ -1,0 +1,50 @@
+name: Deploy Godot web build to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.8-stable
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and web export templates
+        run: |
+          REL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          curl -sSL --retry 3 -o godot.zip "$REL/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip && sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          curl -sSL --retry 3 -o tpl.tpz "$REL/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          TPL="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
+          mkdir -p "$TPL"
+          unzip -q -o -j tpl.tpz 'templates/web*' 'templates/version.txt' -d "$TPL"
+      - name: Export
+        run: |
+          mkdir -p build/web
+          godot --headless --path game --import || true
+          godot --headless --path game --export-release Web
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
