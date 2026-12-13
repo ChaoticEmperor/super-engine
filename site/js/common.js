@@ -12,7 +12,7 @@ nav.innerHTML = '<a class="brand" href="' + ROOT + '"><svg class="logo" viewBox=
 }).join("");
 document.body.prepend(nav);
 export async function getJSON(path) {
-  const r = await fetch(ROOT + path);
+  const r = await fetch(ROOT + path, { cache: "no-cache" });
   if (!r.ok) throw new Error(path + ": " + r.status);
   return r.json();
 }
@@ -28,10 +28,13 @@ export const fmtSize = (b) => (b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max
     const b = await getJSON("data/build.json");
     const el = document.createElement("div");
     el.id = "buildstamp";
+    // b.built is "YYYY-MM-DD HH:MM UTC"; show it in the viewer's own time zone.
+    const t = new Date(b.built.replace(" UTC", "Z").replace(" ", "T"));
+    const local = isNaN(t) ? b.built : t.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
     el.textContent = b.label;
-    el.title = `${b.label} - commit ${b.sha} - built ${b.built}`;
+    el.title = `${b.label} - commit ${b.sha} - built ${local}`;
     let open = false;
-    el.onclick = () => { open = !open; el.textContent = open ? `${b.label} \u00b7 ${b.sha} \u00b7 ${b.built}` : b.label; };
+    el.onclick = () => { open = !open; el.textContent = open ? `${b.label} \u00b7 ${b.sha} \u00b7 ${local}` : b.label; };
     document.body.appendChild(el);
   } catch {}
 })();

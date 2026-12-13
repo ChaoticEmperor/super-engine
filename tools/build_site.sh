@@ -52,6 +52,12 @@ assert "</body>" in html
 open(p, "w", encoding="utf-8").write(html.replace("</body>", stamp + "</body>", 1))
 PY
 fi
+# Cache busting: mark our own scripts and styles with the build id, so a refresh after a deploy always
+# fetches the new files instead of reusing copies the browser kept (GitHub Pages lets browsers keep files 10 min).
+# Pages and scripts that reference each other all get the same id, so they stay consistent. Vendor and game are left alone.
+BUST="$(git rev-parse --short HEAD 2>/dev/null || echo local)$(date +%s)"
+find "$OUT" -type f \( -name '*.html' -o -name '*.js' \) -not -path "$OUT/vendor/*" -not -path "$OUT/game/*" -not -path "$OUT/files/*" \
+  -exec perl -0pi -e 's#(["\x27])((?:\.{1,2}/)*(?:js|css)/[\w./-]+\.(?:js|css))\1#$1$2?v='"$BUST"'$1#g' {} \;
 # Salt every script and page with the build id. GitHub Pages once kept empty copies of a few files from an
 # interrupted deploy and kept serving them, because identical content maps to the same stored file.
 # A unique line per build makes every deploy upload fresh copies.
