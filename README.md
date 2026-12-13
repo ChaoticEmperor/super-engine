@@ -23,5 +23,7 @@ Quick links
 | Milestones and tasks | `docs/progress.json` |
 | Godot project | `game/` |
 
+The version is in the `VERSION` file as `<channel>-<feature>-<major>-<minor>` (for example `expt-0-1-3`). Every page shows `build-<branch>/<version>` in the bottom-right corner; tap it for the commit and build time.
+
 Pushing to `main` deploys the site. Pushing any other branch adds a preview under `/preview/<branch>/`.
 Build locally with `tools/build_site.sh` (output in `build/site`).

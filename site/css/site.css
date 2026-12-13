@@ -67,3 +67,4 @@ nav.top{position:sticky;top:0;z-index:5;-webkit-overflow-scrolling:touch}
   .md table{display:block;overflow-x:auto}
   .ms{padding:12px}.task{padding:8px 0}
 }
+#buildstamp{position:fixed;right:8px;bottom:8px;z-index:20;background:#0f1115cc;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;max-width:calc(100vw - 16px);backdrop-filter:blur(4px)}
