@@ -1,20 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>super-engine</title><link rel="stylesheet" href="css/site.css">
+<title>super-engine</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="css/site.css"><link rel="modulepreload" href="vendor/three/three.module.js"><link rel="modulepreload" href="vendor/three/three.core.js">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script></head>
 <body data-root=""><main><div class="home">
 <section class="hero">
 <div>
 <h1>Check the game's assets, animations and progress</h1>
 <p class="status" id="status">Loading the latest numbers.</p>
-<div class="actions"><a class="btn btn-primary" href="assets/">Open assets</a><a class="btn" href="game/">Play the game</a></div>
+<div class="actions"><a class="btn btn-primary" href="game/">Play the game</a></div>
 </div>
-<figure class="stage-home" style="margin:0"><div class="view" id="view"></div>
+<figure class="stage-home" style="margin:0"><div class="view" id="view"><div class="ph" id="vph"></div></div>
 <figcaption><span id="cap">Loading a model.</span><a id="caplink" href="assets/">Open in assets</a></figcaption></figure>
 </section>
 <section class="sect"><h2>Progress</h2><div class="pr">
 <div><p class="big" id="ms-title">Loading.</p><div class="progress"><i id="ms-bar" style="width:0"></i></div><p class="meta" id="ms-meta"></p></div>
 <div><ul class="open-list" id="next"></ul></div></div></section>
-<section class="sect"><h2>Pages</h2><nav class="rows" aria-label="Site pages">
+<section class="sect"><h2>All pages</h2><nav class="rows" aria-label="Site pages">
 <a class="row" href="assets/"><b>Assets</b><span>Every model, image and sound, by category and tag, with a 3D viewer and quad view</span><code>/assets</code></a>
 <a class="row" href="animations/"><b>Animations</b><span>Play, scrub and slow down the clips in any GLB</span><code>/animations</code></a>
 <a class="row" href="experiments/"><b>Experiments</b><span>Prototypes and test pages, listed automatically</span><code>/experiments</code></a>
@@ -25,8 +25,7 @@
 </nav></section>
 </div></main>
 <script type="module">
-import {getJSON, esc} from "./js/common.js";
-import {createViewer} from "./js/viewer.js";
+import {getJSON, esc, loadingHTML, setProgress} from "./js/common.js";
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let assets = [], tasksDone = 0, tasksAll = 0, exp = 0, cur = null;
@@ -50,10 +49,11 @@ const models = assets.filter(a => a.kind === "model");
 const pick = models.find(a => /anim/i.test(a.category + a.tags.join())) || models[0];
 if (pick) {
   try {
-    const v = createViewer($("view")); await v.load(pick.file);
+    $("vph").innerHTML = loadingHTML("Loading model");
+    const v = (await import("./js/viewer.js")).createViewer($("view")); await v.load(pick.file, (f) => setProgress($("vph"), f)); $("vph").hidden = true;
     v.setAutoRotate(!calm, 1.4); if (v.clips.length && !calm) v.play(0);
     const s = v.stats; $("cap").innerHTML = `<b>${esc(pick.name)}</b> ${s.triangles.toLocaleString()} triangles${s.animations ? ", " + s.animations + " " + (s.animations === 1 ? "clip" : "clips") : ""}`;
     $("caplink").href = "assets/#" + encodeURIComponent(pick.file);
-  } catch { $("cap").textContent = "The model could not be loaded."; }
+  } catch { $("vph").hidden = true; $("cap").textContent = "The model could not be loaded."; }
 } else { $("cap").textContent = "Add a .glb to assets/ to see it here."; }
 </script></body></html>

@@ -1,16 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Assets - super-engine</title><link rel="stylesheet" href="../css/site.css"><script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script></head>
+<title>Assets - super-engine</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="../css/site.css"><link rel="modulepreload" href="../vendor/three/three.module.js"><link rel="modulepreload" href="../vendor/three/three.core.js"><script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script></head>
 <body data-root="../"><main><div class="split">
 <div class="side"><div class="controls">
 <input type="search" id="q" placeholder="Search assets" aria-label="Search assets">
 <div class="bar"><select id="cat"></select><select id="kind"><option value="">All types</option><option>model</option><option>image</option><option>audio</option><option>other</option></select></div>
 <div id="tags"></div><div class="muted" id="count"></div></div>
-<div class="list" id="list"></div></div>
+<div class="list" id="list"><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div></div></div>
 <div class="stage"><div class="view" id="view"><div class="ph" id="ph">Select an asset</div></div>
 <div class="info" id="info"></div></div></div></main>
 <script type="module">
-import {getJSON, esc, fmtSize} from "../js/common.js";
-import {createViewer} from "../js/viewer.js";
+import {getJSON, esc, fmtSize, loadingHTML, setProgress} from "../js/common.js";
 const {assets, generated} = await getJSON("data/assets.json");
 const view = document.getElementById("view"), ph = document.getElementById("ph");
 let viewer = null, sel = null; const activeTags = new Set();
@@ -42,9 +41,9 @@ async function choose(a) {
   let extra = "";
   view.querySelectorAll("img,audio").forEach(n => n.remove());
   if (a.kind === "model") {
-    ph.textContent = "Loading..."; ph.hidden = false;
-    viewer ??= createViewer(view); viewer.renderer.domElement.hidden = false;
-    try { await viewer.load("../" + a.file); ph.hidden = true; const s = viewer.stats;
+    ph.innerHTML = loadingHTML("Loading model"); ph.hidden = false;
+    try { viewer ??= (await import("../js/viewer.js")).createViewer(view); viewer.renderer.domElement.hidden = false;
+      await viewer.load("../" + a.file, (f) => setProgress(ph, f)); ph.hidden = true; const s = viewer.stats;
       extra = `<div class="muted">${s.triangles.toLocaleString()} tris - ${s.vertices.toLocaleString()} verts - ${s.materials} materials - ${s.textures} textures - size ${s.size.join(" x ")} - ${s.animations} animation(s)${s.animations ? ' - <a href="../animations/#' + encodeURIComponent(a.file) + '">open in animations</a>' : ""}</div>`;
     } catch (err) { ph.hidden = false; ph.textContent = "Could not load model: " + err.message; }
   } else {
