@@ -7,9 +7,10 @@ const TABS = [
   ["", "Home", S('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')],
   ["assets/", "Assets", S('<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')],
   ["animations/", "Animations", S('<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.500-3.500z" fill="currentColor"/>')],
+  ["experiments/", "Experiments", S('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3"/><path d="M7.500 15h9"/>')],
   ["progress/", "Progress", S('<path d="M5 20V10M12 20V4M19 20v-7"/>')],
 ];
-const MORE = [["experiments/", "Experiments"], ["docs/", "Bible & Plan"], ["game/", "Play game"]].filter(([p]) => !(inPreview && p === "game/"));
+const MORE = [["docs/", "Bible & Plan"], ["game/", "Play game"]].filter(([p]) => !(inPreview && p === "game/"));
 const isOn = (p) => (p ? rel.startsWith(p) : rel === "");
 const brand = '<a class="brand" href="' + ROOT + '"><svg class="logo" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15 3 3" stroke="#6bb04f" stroke-width="2.2" stroke-linecap="round"/><path d="M3 15 15 15" stroke="#e0483f" stroke-width="2.2" stroke-linecap="round"/><path d="M3 15 10.5 9" stroke="#3d82e0" stroke-width="2.2" stroke-linecap="round"/></svg>super-engine' + (inPreview ? " (preview)" : "") + "</a>";
 // Wide screens: links across the top. Phones: a tab bar at the bottom, in thumb reach.
@@ -20,18 +21,14 @@ document.body.prepend(nav);
 const tabs = document.createElement("nav");
 tabs.className = "tabs";
 tabs.setAttribute("aria-label", "Main");
-const moreOn = MORE.some(([p]) => isOn(p));
-tabs.innerHTML = TABS.map(([p, t, ic]) => `<a href="${ROOT}${p}" class="${isOn(p) ? "on" : ""}" ${isOn(p) ? 'aria-current="page"' : ""}>${ic}<span>${t}</span></a>`).join("")
-  + `<button type="button" class="${moreOn ? "on" : ""}" aria-haspopup="true" aria-expanded="false">${S('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>')}<span>More</span></button>`
-  + `<div class="sheet" hidden>${MORE.map(([p, t]) => `<a href="${ROOT}${p}" class="${isOn(p) ? "on" : ""}">${t}</a>`).join("")}</div>`;
+tabs.innerHTML = TABS.map(([p, t, ic]) => `<a href="${ROOT}${p}" class="${isOn(p) ? "on" : ""}" ${isOn(p) ? 'aria-current="page"' : ""}>${ic}<span>${t}</span></a>`).join("");
 document.body.appendChild(tabs);
-{
-  const btn = tabs.querySelector("button"), sheet = tabs.querySelector(".sheet");
-  const set = (v) => { sheet.hidden = !v; btn.setAttribute("aria-expanded", v); };
-  btn.onclick = (e) => { e.stopPropagation(); set(sheet.hidden); };
-  document.addEventListener("click", () => set(false));
-  addEventListener("hashchange", () => set(false));
-}
+// Floating shortcuts on phones: the plan docs and the game, always one tap away.
+const fabs = document.createElement("div");
+fabs.className = "fabs";
+fabs.innerHTML = `<a class="fab${isOn("docs/") ? " on" : ""}" href="${ROOT}docs/">${S('<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>')}<span>Plan</span></a>`
+  + (inPreview ? "" : `<a class="fab fab-play" href="${ROOT}game/">${S('<path d="M7 5v14l12-7z" fill="currentColor"/>')}<span>Play</span></a>`);
+document.body.appendChild(fabs);
 export async function getJSON(path) {
   const r = await fetch(ROOT + path, { cache: "no-cache" });
   if (!r.ok) throw new Error(path + ": " + r.status);
