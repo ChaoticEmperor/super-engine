@@ -136,7 +136,11 @@ export function createViewer(container) {
       const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
       const radius = Math.max(size.length() / 2, 0.01);
       controls.target.copy(center);
-      camera.position.copy(center).add(new THREE.Vector3(1, 0.6, 1.4).normalize().multiplyScalar(radius * 2.6));
+      // Fit the whole model in view for both portrait (phone) and landscape frames.
+      resize();
+      const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+      const dist = radius / Math.sin(Math.min(vf, hf) / 2) * 1.15;
+      camera.position.copy(center).add(new THREE.Vector3(1, 0.6, 1.4).normalize().multiplyScalar(dist));
       camera.near = radius / 100; camera.far = radius * 100; camera.updateProjectionMatrix();
       grid.position.y = box.min.y;
       for (const g of [grid, gridXY]) g.scale.setScalar(Math.max(1, Math.ceil(size.length() * 2 / 10)));

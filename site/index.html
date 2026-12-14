@@ -53,7 +53,7 @@ if (pick) {
     const v = (await import("./js/viewer.js")).createViewer($("view")); await v.load(pick.file, (f) => setProgress($("vph"), f)); $("vph").hidden = true;
     v.setAutoRotate(!calm, 1.4); if (v.clips.length && !calm) v.play(0);
     const s = v.stats; $("cap").innerHTML = `<b>${esc(pick.name)}</b> ${s.triangles.toLocaleString()} triangles${s.animations ? ", " + s.animations + " " + (s.animations === 1 ? "clip" : "clips") : ""}`;
-    $("caplink").href = "assets/#" + encodeURIComponent(pick.file);
+    $("caplink").href = "assets/#/" + (pick.path || pick.file.replace(/^files\//, "")).split("/").map(encodeURIComponent).join("/");
   } catch { $("vph").hidden = true; $("cap").textContent = "The model could not be loaded."; }
 } else { $("cap").textContent = "Add a .glb to assets/ to see it here."; }
 </script></body></html>

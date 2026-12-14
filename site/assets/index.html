@@ -1,63 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Assets - super-engine</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="../css/site.css"><link rel="modulepreload" href="../vendor/three/three.module.js"><link rel="modulepreload" href="../vendor/three/three.core.js"><script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script></head>
-<body data-root="../"><main><div class="split">
-<div class="side"><div class="controls">
-<input type="search" id="q" placeholder="Search assets" aria-label="Search assets">
-<div class="bar"><select id="cat"></select><select id="kind"><option value="">All types</option><option>model</option><option>image</option><option>audio</option><option>other</option></select></div>
-<div id="tags"></div><div class="muted" id="count"></div></div>
-<div class="list" id="list"><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div></div></div>
-<div class="stage"><div class="view" id="view"><div class="ph" id="ph">Select an asset</div></div>
-<div class="info" id="info"></div></div></div></main>
+<body data-root="../"><main><div id="fb"><div class="fb-skel"><div class="skel"><i></i><i></i></div><div class="skel"><i></i><i></i></div><div class="skel"><i></i><i></i></div></div></div></main>
 <script type="module">
-import {getJSON, esc, fmtSize, loadingHTML, setProgress} from "../js/common.js";
-const {assets, generated} = await getJSON("data/assets.json");
-const view = document.getElementById("view"), ph = document.getElementById("ph");
-let viewer = null, sel = null; const activeTags = new Set();
-const cats = [...new Set(assets.map(a => a.category))].sort();
-document.getElementById("cat").innerHTML = '<option value="">All categories</option>' + cats.map(c => `<option>${esc(c)}</option>`).join("");
-const allTags = [...new Set(assets.flatMap(a => a.tags))].sort();
-const tagsEl = document.getElementById("tags");
-tagsEl.innerHTML = allTags.map(t => `<span class="tag" data-t="${esc(t)}">${esc(t)}</span>`).join("");
-tagsEl.onclick = e => { const t = e.target.dataset.t; if (!t) return; activeTags.has(t) ? activeTags.delete(t) : activeTags.add(t); e.target.classList.toggle("on"); render(); };
-for (const id of ["q", "cat", "kind"]) document.getElementById(id).oninput = render;
-function filtered() {
-  const q = document.getElementById("q").value.toLowerCase(), c = cat.value, k = kind.value;
-  return assets.filter(a => (!c || a.category === c) && (!k || a.kind === k) && [...activeTags].every(t => a.tags.includes(t))
-    && (!q || (a.name + " " + a.description + " " + a.tags.join(" ") + " " + a.file).toLowerCase().includes(q)));
-}
-function render() {
-  const list = filtered(); let last = "", html = "";
-  for (const a of list.sort((x, y) => x.category.localeCompare(y.category) || x.name.localeCompare(y.name))) {
-    if (a.category !== last) { html += `<div class="cat">${esc(a.category)}</div>`; last = a.category; }
-    html += `<div class="item ${a === sel ? "on" : ""}" data-f="${esc(a.file)}"><div class="n">${esc(a.name)}</div><div class="m"><span class="badge">${a.ext}</span> ${fmtSize(a.size)} ${a.tags.map(esc).join(", ")}</div></div>`;
-  }
-  document.getElementById("list").innerHTML = html || '<div class="empty">No assets match.</div>';
-  document.getElementById("count").textContent = `${list.length} of ${assets.length} assets - built ${generated}`;
-}
-document.getElementById("list").onclick = e => { const it = e.target.closest(".item"); if (it) choose(assets.find(a => a.file === it.dataset.f)); };
-async function choose(a) {
-  sel = a; render(); if (innerWidth < 760) view.scrollIntoView({block: "start"}); history.replaceState(null, "", "#" + encodeURIComponent(a.file));
-  const info = document.getElementById("info");
-  let extra = "";
-  view.querySelectorAll("img,audio").forEach(n => n.remove());
-  if (a.kind === "model") {
-    ph.innerHTML = loadingHTML("Loading model"); ph.hidden = false;
-    try { viewer ??= (await import("../js/viewer.js")).createViewer(view); viewer.renderer.domElement.hidden = false;
-      await viewer.load("../" + a.file, (f) => setProgress(ph, f)); ph.hidden = true; const s = viewer.stats;
-      extra = `<div class="muted">${s.triangles.toLocaleString()} tris - ${s.vertices.toLocaleString()} verts - ${s.materials} materials - ${s.textures} textures - size ${s.size.join(" x ")} - ${s.animations} animation(s)${s.animations ? ' - <a href="../animations/#' + encodeURIComponent(a.file) + '">open in animations</a>' : ""}</div>`;
-    } catch (err) { ph.hidden = false; ph.textContent = "Could not load model: " + err.message; }
-  } else {
-    if (viewer) viewer.renderer.domElement.hidden = true;
-    ph.hidden = true;
-    if (a.kind === "image") view.insertAdjacentHTML("beforeend", `<img src="../${esc(a.file)}" style="position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;image-rendering:pixelated">`);
-    else if (a.kind === "audio") view.insertAdjacentHTML("beforeend", `<audio controls src="../${esc(a.file)}" style="position:absolute;inset:0;margin:auto"></audio>`);
-    else { ph.hidden = false; ph.textContent = "No preview for ." + a.ext; }
-  }
-  info.innerHTML = `<div class="bar"><strong>${esc(a.name)}</strong><span class="badge">${esc(a.category)}</span>${a.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join("")}<span style="flex:1"></span><a class="btn" href="../${esc(a.file)}" download>Download</a></div><div class="muted">${esc(a.description)} <code>${esc(a.file.replace("files/", "assets/"))}</code></div>${extra}`
-    + (a.kind === "model" ? '<div class="bar" style="margin-top:8px"><label class="toggle"><input type="checkbox" id="wf"><span>wireframe</span></label><label class="toggle"><input type="checkbox" id="gr" checked><span>grid</span></label><label class="toggle"><input type="checkbox" id="bb"><span>bounds</span></label><label class="toggle"><input type="checkbox" id="qd"><span>quad view</span></label><label class="toggle"><input type="checkbox" id="qo"><span>free view orthographic</span></label></div>' : "");
-  if (a.kind === "model") { wf.onchange = () => viewer.setWireframe(wf.checked); gr.onchange = () => viewer.setGrid(gr.checked); bb.onchange = () => viewer.setBounds(bb.checked); qd.onchange = () => viewer.setQuad(qd.checked); qo.onchange = () => viewer.setQuadOrtho(qo.checked); viewer.setQuad(false); }
-}
-render();
-const h = decodeURIComponent(location.hash.slice(1)); const first = assets.find(a => a.file === h);
-if (first) choose(first);
+import {getJSON} from "../js/common.js";
+import {mountBrowser} from "../js/browser.js";
+const {assets} = await getJSON("data/assets.json");
+mountBrowser(document.getElementById("fb"), {assets, mode: "assets", loadViewer: () => import("../js/viewer.js")});
 </script></body></html>

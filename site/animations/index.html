@@ -1,52 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Animations - super-engine</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="../css/site.css"><link rel="modulepreload" href="../vendor/three/three.module.js"><link rel="modulepreload" href="../vendor/three/three.core.js"><script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script></head>
-<body data-root="../"><main><div class="split">
-<div class="side"><div class="controls">
-<div class="muted">Models with animations from the asset library, or drop / open any .glb file.</div>
-<label class="btn">Open a .glb file<input type="file" id="file" accept=".glb,.gltf" hidden></label></div>
-<div class="list" id="models"></div><div class="cat">Clips</div><div class="list" id="clips" style="flex:2"></div></div>
-<div class="stage"><div class="view" id="view"><div class="ph" id="ph">Pick a model with animations, or drop a .glb here</div></div>
-<div class="info"><div class="bar"><button id="pp" class="btn-primary" style="min-width:96px">Pause</button><input type="range" id="scrub" class="grow" min="0" max="1" step="0.001" value="0" aria-label="Animation time">
-<span id="time" class="muted" style="min-width:112px;font-family:var(--mono);font-size:13px">0.00 / 0.00 s</span>
-<label class="field">Speed <select id="spd" aria-label="Speed"><option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select></label>
-<label class="toggle"><input type="checkbox" id="loop" checked><span>loop</span></label><label class="toggle"><input type="checkbox" id="wf"><span>wireframe</span></label><label class="toggle"><input type="checkbox" id="qd"><span>quad view</span></label></div>
-<div class="muted" id="meta" style="margin-top:6px"></div></div></div></div></main>
+<body data-root="../"><main><div id="fb"><div class="fb-skel"><div class="skel"><i></i><i></i></div><div class="skel"><i></i><i></i></div><div class="skel"><i></i><i></i></div></div></div></main>
 <script type="module">
-import {getJSON, esc, loadingHTML, setProgress} from "../js/common.js";
-const view = document.getElementById("view"), ph = document.getElementById("ph");
-let viewer, paused = false, idx = 0, scrubbing = false;
-const models = (await getJSON("data/assets.json")).assets.filter(a => a.kind === "model");
-const list = document.getElementById("models");
-list.innerHTML = models.map(a => `<div class="item" data-f="${esc(a.file)}"><div class="n">${esc(a.name)}</div><div class="m">${esc(a.category)}</div></div>`).join("") || '<div class="empty">No models yet.</div>';
-list.onclick = e => { const it = e.target.closest(".item"); if (it) open("../" + it.dataset.f, it.dataset.f); };
-async function open(url, label) {
-  ph.hidden = false; ph.innerHTML = loadingHTML("Loading model"); if (innerWidth < 760) view.scrollIntoView({block: "start"});
-  try { viewer ??= (await import("../js/viewer.js")).createViewer(view); await viewer.load(url, (f) => setProgress(ph, f)); ph.hidden = true; } catch (err) { ph.textContent = "Could not load: " + err.message; return; }
-  history.replaceState(null, "", "#" + encodeURIComponent(label));
-  [...list.children].forEach(c => c.classList.toggle("on", c.dataset.f === label));
-  const clips = document.getElementById("clips");
-  clips.innerHTML = viewer.clips.map((c, i) => `<div class="item" data-i="${i}"><div class="n">${esc(c.name || "clip " + i)}</div><div class="m">${c.duration.toFixed(2)} s - ${c.tracks.length} tracks</div></div>`).join("") || '<div class="empty">This model has no animations.</div>';
-  document.getElementById("meta").textContent = label;
-  if (viewer.clips.length) play(0);
-}
-function play(i) {
-  idx = i; viewer.play(i, {loop: loop.checked}); viewer.setSpeed(+spd.value); paused = false; pp.textContent = "Pause";
-  [...document.getElementById("clips").children].forEach(c => c.classList.toggle("on", +c.dataset.i === i));
-  scrub.max = viewer.clips[i].duration;
-}
-document.getElementById("clips").onclick = e => { const it = e.target.closest(".item"); if (it && it.dataset.i) play(+it.dataset.i); };
-pp.onclick = () => { if (!viewer) return; paused = !paused; viewer.setPaused(paused); pp.textContent = paused ? "Play" : "Pause"; };
-spd.onchange = () => viewer?.setSpeed(+spd.value);
-loop.onchange = () => viewer?.clips.length && play(idx);
-wf.onchange = () => viewer?.setWireframe(wf.checked);
-qd.onchange = () => viewer?.setQuad(qd.checked);
-scrub.oninput = () => { if (!viewer) return; scrubbing = true; paused = true; pp.textContent = "Play"; viewer.setTime(+scrub.value); };
-scrub.onchange = () => { scrubbing = false; };
-setInterval(() => { const a = viewer?.action(); if (!a || scrubbing) return; const d = a.getClip().duration, t = a.time % (d || 1);
-  if (!scrubbing) scrub.value = t; time.textContent = t.toFixed(2) + " / " + d.toFixed(2) + " s"; }, 50);
-const fromFile = f => f && open(URL.createObjectURL(f), f.name);
-file.onchange = () => fromFile(file.files[0]);
-view.ondragover = e => e.preventDefault();
-view.ondrop = e => { e.preventDefault(); fromFile(e.dataTransfer.files[0]); };
-const h = decodeURIComponent(location.hash.slice(1)); if (h) open("../" + h, h);
+import {getJSON} from "../js/common.js";
+import {mountBrowser} from "../js/browser.js";
+const {assets} = await getJSON("data/assets.json");
+mountBrowser(document.getElementById("fb"), {assets, mode: "animations", loadViewer: () => import("../js/viewer.js")});
 </script></body></html>
